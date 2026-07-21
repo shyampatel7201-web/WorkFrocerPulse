@@ -39,9 +39,6 @@ function App() {
       >
         <div>
           <h1 style={{ fontSize: '1.125rem', fontWeight: 700 }}>Workforce Pulse</h1>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Where the company is losing time and money, and what to automate first.
-          </p>
         </div>
         <ExportButton />
       </header>

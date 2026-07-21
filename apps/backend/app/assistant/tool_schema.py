@@ -72,8 +72,11 @@ TOOL_SCHEMA = [
         "type": "function",
         "function": {
             "name": "get_wow_trend",
-            "description": "Returns a week-by-week series for either overall repetitive-task share or the "
-            "top-5 task categories' minutes. Use for any 'went up/down week over week' question.",
+            "description": "Returns a week-by-week series aggregated across the WHOLE company (or whatever "
+            "department/task filter is applied) - either overall repetitive-task share or the top-5 task "
+            "categories' minutes. This answers 'did our repetitive-task share go up this week' at the "
+            "company/department level. It does NOT break results down per employee - for 'which employees' "
+            "or 'who' went up/down week over week, use get_employee_wow_change instead.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -82,6 +85,18 @@ TOOL_SCHEMA = [
                 },
                 "required": ["dimension"],
             },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_employee_wow_change",
+            "description": "Returns, per employee, their repetitive-task share in their first vs. last week "
+            "with data, the change, and whether it increased - with a full weekly breakdown for each person. "
+            "This is the correct tool for any 'who/which employees' repetitive-task share went up or down "
+            "week over week' question. Do NOT use get_custom_aggregate for this - it can only rank employees "
+            "by an overall total, it cannot compute a week-over-week change.",
+            "parameters": {"type": "object", "properties": {**_FILTER_PROPERTIES}},
         },
     },
     {

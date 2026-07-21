@@ -79,6 +79,16 @@ def compute_category_scores(dataset: NormalizedDataset, filters: dict | None = N
 
 def compute_automation_ranking(dataset: NormalizedDataset, filters: dict | None = None, top_n: int | None = None) -> dict:
     scores = compute_category_scores(dataset, filters)
+    # top_n is not guaranteed to actually be an int at this point - callers
+    # include the AI tool layer, where an LLM can emit "1" instead of 1 in
+    # tool-call JSON despite the schema saying integer. Coerced here, at the
+    # one place both the REST router and the AI tool funnel through, rather
+    # than trusting every caller to have already validated it.
+    if top_n is not None and not isinstance(top_n, bool):
+        try:
+            top_n = int(top_n)
+        except (TypeError, ValueError):
+            top_n = None
     if top_n:
         scores = scores.head(top_n)
 

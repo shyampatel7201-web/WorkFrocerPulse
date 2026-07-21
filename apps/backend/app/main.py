@@ -14,8 +14,8 @@ logger = logging.getLogger("workforce_pulse")
 app = FastAPI(title="Workforce Pulse API")
 
 # CORS is locked to the exact configured frontend origin, not "*" — this
-# API holds a Groq key server-side, so it gets the same treatment as any
-# production backend even though the dataset itself is not sensitive.
+# API holds an NVIDIA API key server-side, so it gets the same treatment as
+# any production backend even though the dataset itself is not sensitive.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[CORS_ORIGIN, "http://localhost:5173"],

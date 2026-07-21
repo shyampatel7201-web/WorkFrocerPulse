@@ -4,11 +4,26 @@ from app.aggregations.automation_ranking import compute_automation_ranking
 from app.aggregations.breakdown import compute_breakdown
 from app.aggregations.employee_drilldown import compute_employee_profile
 from app.aggregations.headline_numbers import compute_headline_numbers
-from app.aggregations.wow_trend import compute_wow_trend
+from app.aggregations.wow_trend import compute_employee_wow_change, compute_wow_trend
 from app.pipeline import run_pipeline
 
 _CUSTOM_GROUP_COLUMNS = {"task_category", "app_used", "department", "employee_id", "week"}
 _CUSTOM_METRICS = {"minutes", "hours", "inr", "row_count", "repetitive_share"}
+
+
+def _coerce_int(value) -> int | None:
+    """LLM tool-call arguments are not guaranteed to respect the JSON schema
+    type even when it says "integer" - models frequently emit numbers as
+    strings (e.g. top_n: "1"). Every numeric arg from the model is coerced
+    defensively here rather than trusted, since a raw string reaching
+    pandas (e.g. `.head("1")`) raises rather than silently misbehaving.
+    """
+    if value is None or value == "":
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _filters_from_args(args: dict) -> dict:
@@ -17,7 +32,7 @@ def _filters_from_args(args: dict) -> dict:
         "task_category": args.get("task_category"),
         "app_used": args.get("app_used"),
         "employee_id": args.get("employee_id"),
-        "week": args.get("week"),
+        "week": _coerce_int(args.get("week")),
     }
 
 
@@ -56,7 +71,7 @@ def tool_get_breakdown(args: dict) -> dict:
 
 def tool_get_automation_ranking(args: dict) -> dict:
     dataset = run_pipeline().dataset
-    return compute_automation_ranking(dataset, _filters_from_args(args), args.get("top_n"))
+    return compute_automation_ranking(dataset, _filters_from_args(args), _coerce_int(args.get("top_n")))
 
 
 def tool_get_employee_profile(args: dict) -> dict:
@@ -73,6 +88,11 @@ def tool_get_employee_profile(args: dict) -> dict:
 def tool_get_wow_trend(args: dict) -> dict:
     dataset = run_pipeline().dataset
     return compute_wow_trend(dataset, args.get("dimension", "repetitiveShare"), _filters_from_args(args))
+
+
+def tool_get_employee_wow_change(args: dict) -> dict:
+    dataset = run_pipeline().dataset
+    return compute_employee_wow_change(dataset, _filters_from_args(args))
 
 
 def tool_get_anomalies(args: dict) -> dict:
@@ -111,9 +131,9 @@ def tool_get_custom_aggregate(args: dict) -> dict:
 
     ascending = args.get("sort", "desc") == "asc"
     series = series.sort_values(ascending=ascending)
-    limit = args.get("limit")
+    limit = _coerce_int(args.get("limit"))
     if limit:
-        series = series.head(int(limit))
+        series = series.head(limit)
 
     return {
         "group_by": group_by,
@@ -129,6 +149,7 @@ TOOL_IMPLEMENTATIONS = {
     "get_automation_ranking": tool_get_automation_ranking,
     "get_employee_profile": tool_get_employee_profile,
     "get_wow_trend": tool_get_wow_trend,
+    "get_employee_wow_change": tool_get_employee_wow_change,
     "get_anomalies": tool_get_anomalies,
     "get_custom_aggregate": tool_get_custom_aggregate,
 }

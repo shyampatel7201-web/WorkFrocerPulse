@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useAssistantChat } from '../../api/useAssistantChat'
 import { Card } from '../layout/Card'
@@ -11,21 +11,50 @@ const SUGGESTIONS = [
   'Show me everyone whose repetitive-task share went up week-over-week.',
 ]
 
-function TypingIndicator() {
+// The assistant may make several sequential LLM calls per turn (one per
+// tool invocation) - live testing showed a single 3-tool-call turn taking
+// over two minutes on end. A bare spinner with no context reads as frozen
+// well before that; these thresholds give the user an honest signal that
+// it's still working rather than silence.
+const STATUS_MESSAGES: Array<{ afterMs: number; text: string }> = [
+  { afterMs: 0, text: 'Thinking…' },
+  { afterMs: 6000, text: 'Querying the dataset…' },
+  { afterMs: 20000, text: 'Still working — multi-step questions can take up to a couple of minutes…' },
+]
+
+function useElapsedMs(active: boolean): number {
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    if (!active) {
+      setElapsed(0)
+      return
+    }
+    const start = performance.now()
+    const id = setInterval(() => setElapsed(performance.now() - start), 1000)
+    return () => clearInterval(id)
+  }, [active])
+  return elapsed
+}
+
+function TypingIndicator({ elapsedMs }: { elapsedMs: number }) {
+  const status = [...STATUS_MESSAGES].reverse().find((s) => elapsedMs >= s.afterMs) ?? STATUS_MESSAGES[0]
   return (
-    <div style={{ display: 'flex', gap: 4, padding: '0.5rem 0.75rem' }}>
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            background: 'var(--text-muted)',
-            animation: `typing-bounce 1.2s ${i * 0.15}s infinite ease-in-out`,
-          }}
-        />
-      ))}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.5rem 0.75rem' }}>
+      <div style={{ display: 'flex', gap: 4 }}>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              background: 'var(--text-muted)',
+              animation: `typing-bounce 1.2s ${i * 0.15}s infinite ease-in-out`,
+            }}
+          />
+        ))}
+      </div>
+      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{status.text}</span>
       <style>{`@keyframes typing-bounce { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }`}</style>
     </div>
   )
@@ -36,6 +65,7 @@ export function ChatPanel() {
   const [errorText, setErrorText] = useState<string | null>(null)
   const lastUserMessageRef = useRef<string | null>(null)
   const mutation = useAssistantChat()
+  const elapsedMs = useElapsedMs(mutation.isPending)
 
   async function send(text: string) {
     setErrorText(null)
@@ -90,7 +120,7 @@ export function ChatPanel() {
           {messages.map((m, i) => (
             <ChatMessageBubble key={i} message={m} />
           ))}
-          {mutation.isPending && <TypingIndicator />}
+          {mutation.isPending && <TypingIndicator elapsedMs={elapsedMs} />}
         </div>
 
         {errorText && (

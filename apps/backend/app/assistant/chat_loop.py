@@ -2,11 +2,11 @@ import json
 import logging
 import time
 
-from app.assistant.groq_client import get_groq_client
+from app.assistant.nvidia_client import get_nvidia_client
 from app.assistant.system_prompt import SYSTEM_PROMPT
 from app.assistant.tool_schema import TOOL_SCHEMA
 from app.assistant.tools import TOOL_IMPLEMENTATIONS
-from app.config import GROQ_MODEL
+from app.config import NVIDIA_MODEL
 
 logger = logging.getLogger("workforce_pulse.assistant")
 
@@ -24,7 +24,7 @@ def _is_retryable(exc: Exception) -> bool:
     return type(exc).__name__ in _RETRYABLE_EXCEPTION_NAMES
 
 
-def _call_groq_with_retry(client, **kwargs):
+def _call_llm_with_retry(client, **kwargs):
     last_exc: Exception | None = None
     for attempt in range(MAX_RETRIES):
         try:
@@ -33,7 +33,7 @@ def _call_groq_with_retry(client, **kwargs):
             if not _is_retryable(exc) or attempt == MAX_RETRIES - 1:
                 raise
             last_exc = exc
-            logger.warning("Groq call failed (attempt %d/%d): %s", attempt + 1, MAX_RETRIES, exc)
+            logger.warning("NVIDIA NIM call failed (attempt %d/%d): %s", attempt + 1, MAX_RETRIES, exc)
             time.sleep(RETRY_BASE_DELAY_SECONDS * (2**attempt))
     raise last_exc  # pragma: no cover - unreachable, loop always returns or raises
 
@@ -50,12 +50,12 @@ def _run_tool(name: str, args: dict) -> dict:
 
 
 def run_chat(history: list[dict]) -> dict:
-    """Runs the Groq tool-calling loop for one turn. `history` is the full
-    client-resent conversation (stateless server, see routers/assistant.py).
-    Returns {"reply": str, "tool_calls": [...]} so the UI can render what
-    was actually queried alongside the answer.
+    """Runs the NVIDIA NIM tool-calling loop for one turn. `history` is the
+    full client-resent conversation (stateless server, see
+    routers/assistant.py). Returns {"reply": str, "tool_calls": [...]} so
+    the UI can render what was actually queried alongside the answer.
     """
-    client = get_groq_client()
+    client = get_nvidia_client()
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     messages.extend({"role": m["role"], "content": m["content"]} for m in history)
@@ -63,9 +63,9 @@ def run_chat(history: list[dict]) -> dict:
     tool_call_records = []
 
     for _ in range(MAX_TOOL_ITERATIONS):
-        response = _call_groq_with_retry(
+        response = _call_llm_with_retry(
             client,
-            model=GROQ_MODEL,
+            model=NVIDIA_MODEL,
             messages=messages,
             tools=TOOL_SCHEMA,
             tool_choice="auto",

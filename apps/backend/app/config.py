@@ -12,8 +12,13 @@ DATA_DIR = REPO_ROOT / "data"
 ACTIVITY_CSV_PATH = DATA_DIR / "activity_logs.csv"
 EMPLOYEES_JSON_PATH = DATA_DIR / "employees.json"
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+# NVIDIA NIM: OpenAI-compatible endpoint (https://integrate.api.nvidia.com/v1).
+# NVIDIA_MODEL must be a model in NVIDIA's catalog that supports tool/function
+# calling - meta/llama-3.1-70b-instruct is a known-good default; check
+# build.nvidia.com if you swap it for something else.
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
+NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "meta/llama-3.1-70b-instruct")
+NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 CORS_ORIGIN = os.getenv("CORS_ORIGIN", "http://localhost:5173")
 PORT = int(os.getenv("PORT", "8000"))
 
