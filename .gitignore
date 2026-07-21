@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Env files
+.env
+.env.local
+
+# Node / frontend (added when frontend is scaffolded)
+node_modules/
+dist/
+build/
+.vite/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
