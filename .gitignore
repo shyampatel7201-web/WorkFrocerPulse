@@ -19,3 +19,6 @@ build/
 # Editor / OS
 .DS_Store
 Thumbs.db
+
+# Dev logs
+*.log

@@ -25,12 +25,17 @@ export function ExecutiveSummaryLayout() {
     .join(' · ')
 
   return (
+    // Wrapper is pinned at (0,0) with zero size and clipped via overflow —
+    // NOT pushed thousands of pixels off-screen. html-to-image renders the
+    // target node's own subtree independent of page position, but an
+    // extreme negative offset (e.g. left: -10000px) has been observed to
+    // produce a blank/garbled capture in Chromium; keeping the real element
+    // at normal coordinates and hiding it through an ancestor's
+    // `overflow: hidden` avoids that without making it visible to the user.
+    <div style={{ position: 'fixed', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}>
     <div
       id="executive-summary"
       style={{
-        position: 'fixed',
-        top: 0,
-        left: -10000,
         width: PAGE_WIDTH,
         background: '#ffffff',
         color: '#0b0b0b',
@@ -87,6 +92,7 @@ export function ExecutiveSummaryLayout() {
         Generated from the live Workforce Pulse dashboard on {new Date().toISOString().slice(0, 10)}. Methodology for the
         headline numbers and ranking formula is documented in the project README and in-app methodology drawers.
       </footer>
+    </div>
     </div>
   )
 }

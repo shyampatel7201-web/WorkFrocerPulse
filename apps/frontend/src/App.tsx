@@ -66,7 +66,7 @@ function App() {
           <HeadlineNumbers />
         </Section>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) minmax(0,1fr)', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.25rem' }}>
           <Section label="Time-sink breakdown">
             <BreakdownChart />
           </Section>
@@ -79,7 +79,7 @@ function App() {
           <EmployeeDrilldown />
         </Section>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
           <Section label="Week-over-week trend">
             <WowTrendChart />
           </Section>

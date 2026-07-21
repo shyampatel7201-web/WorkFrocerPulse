@@ -36,9 +36,14 @@ export function WowTrendChart() {
     <Card title="Week-over-week repetitive-task share" id="wow-trend">
       {isLoading && <Skeleton height={220} />}
       {isError && <p style={{ color: 'var(--status-critical)', fontSize: '0.8125rem' }}>Couldn't load: {(error as Error).message}</p>}
-      {data && (
+      {data && data.series.length === 0 && (
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', padding: '1rem 0' }}>
+          No activity matches the current filters.
+        </p>
+      )}
+      {data && data.series.length > 0 && (
         <ResponsiveContainer width="100%" height={220}>
-          <LineChart data={data.series} margin={{ left: -16, right: 16, top: 8, bottom: 0 }}>
+          <LineChart data={data.series} margin={{ left: 0, right: 16, top: 8, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--gridline)" />
             <XAxis
               dataKey="week"

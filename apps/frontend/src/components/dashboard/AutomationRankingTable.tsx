@@ -64,7 +64,13 @@ export function AutomationRankingTable() {
       {isLoading && <Skeleton height={260} />}
       {isError && <p style={{ color: 'var(--status-critical)', fontSize: '0.8125rem' }}>Couldn't load: {(error as Error).message}</p>}
 
-      {data && (
+      {data && data.ranking.length === 0 && (
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', padding: '1rem 0' }}>
+          No task categories match the current filters.
+        </p>
+      )}
+
+      {data && data.ranking.length > 0 && (
         <div className="scroll-x">
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' }}>
             <thead>

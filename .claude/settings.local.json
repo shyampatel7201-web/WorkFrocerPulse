@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -X POST http://127.0.0.1:8000/api/aggregate -H \"Content-Type: application/json\" -d '{\"type\":\"headline\",\"filters\":{\"department\":\"HR\",\"task_category\":\"Reporting\"}}')",
+      "Bash(curl -s -X POST http://127.0.0.1:8000/api/aggregate -H \"Content-Type: application/json\" -d '{\"type\":\"breakdown\",\"filters\":{\"department\":\"Finance\",\"task_category\":\"Ticket Updates\"},\"params\":{\"by\":\"task\"}}')",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST http://127.0.0.1:8000/api/aggregate -H \"Content-Type: application/json\" -d '{\"type\":\"ranking\",\"filters\":{\"department\":\"Finance\",\"task_category\":\"Ticket Updates\"}}')",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST http://127.0.0.1:8000/api/aggregate -H \"Content-Type: application/json\" -d '{\"type\":\"employeeProfile\",\"params\":{\"employeeId\":\"E099\"}}')",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST http://127.0.0.1:8000/api/aggregate -H \"Content-Type: application/json\" -d '{\"filters\":{}}')",
+      "Bash(npx tsc *)"
+    ]
+  }
+}

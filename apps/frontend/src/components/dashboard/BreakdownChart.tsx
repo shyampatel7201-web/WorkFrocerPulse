@@ -94,7 +94,12 @@ export function BreakdownChart() {
       )}
       {isLoading && <Skeleton height={280} />}
       {isError && <p style={{ color: 'var(--status-critical)', fontSize: '0.8125rem' }}>Couldn't load: {(error as Error).message}</p>}
-      {data && (
+      {data && rows.length === 0 && (
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', padding: '1rem 0' }}>
+          No activity matches the current filters.
+        </p>
+      )}
+      {data && rows.length > 0 && (
         <ResponsiveContainer width="100%" height={Math.max(220, rows.length * 34)}>
           <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
             <XAxis type="number" hide />
